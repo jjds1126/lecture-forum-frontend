@@ -1,0 +1,166 @@
+import Button from "../../../components/common/button/Button.tsx";
+import { Link } from "react-router";
+import {
+    AdminButtonGroup,
+    AdminContainer,
+    AdminLoadingText,
+    AdminPageHeader,
+    AdminTable,
+    AdminTd,
+    AdminTh,
+    AdminTitle,
+} from "../../../styles/AdminStyles.tsx";
+import { useEffect, useState } from "react";
+import { type Category, CategoryState } from "../../../types/category.type.ts";
+import Card from "../../../components/common/card/Card.tsx";
+import Badge from "../../../components/common/badge/Badge.tsx";
+import { FiEdit, FiTrash2 } from "react-icons/fi";
+import adminCategoryApi from "../../../api/admin/adminCategoryApi.ts";
+
+function AdminCategoryListPage() {
+    const [loading, setLoading] = useState(true);
+    const [categories, setCategories] = useState<Category[]>([]);
+
+    // useEffect 에서 첫번째 매개변수에 제공되는 함수에는 async를 쓸 수 없다
+    useEffect(() => {
+        const loadCategories = async () => {
+            // fetch("http://localhost:8000/admin/category")
+            //     .then(res => res.json())
+            //     .then(json => setCategories(json.data))
+            //     .catch(err => console.log(err))
+            //     .finally(() => setLoading(false));
+
+            // try {
+            //     // fetch를 통해 받아오면 response 자체가 body
+            //     const response = await fetch("http://localhost:8000/admin/category");
+            //     const json = response.json();
+            //     setCategories(json.data);
+            // } catch (error) {
+            //     console.log(error);
+            // } finally {
+            //     setLoading(false);
+            // }
+
+            try {
+                const data = await adminCategoryApi.fetchCategoryList();
+                // axios는 json 가공처리를 자동으로 해준다
+                // axios는 응답 내용(body)가 response.data에 들어온다
+                setCategories(data);
+            } catch (error) {
+                console.log(error);
+            } finally {
+                setLoading(false);
+                console.log(categories);
+            }
+        };
+
+        loadCategories().then(() => {});
+    }, []);
+
+    const handleToggleCategoryStatus = async (id: number) => {
+        try {
+            // 1. 백엔드에게 "이 일련번호의 상태를 바꿔줘"
+            const data = await adminCategoryApi.toggleCategoryStatus(id);
+            // 2. 응답이 도착됨
+
+            // 3. (성공이면) 목록 갱신
+
+            // 변경 작업을 하게 되면, 진짜 Database의 "변경"만 끝나는거지
+            // 우리가 화면에 출력해주는 categories의 데이터는 변하지 않음
+
+            // 1. 전체 목록을 다시 백엔드에게 요청해서 받아와서 categories (목록) 전체를 바꿔주던가
+            //     -> 장점 : 화면에 출력되는 내용이 백엔드가 "진짜" 제공해주는 내용으로 바뀌니까 데이터가 진실됨
+            //     -> 단점 : 목록을 다시 백엔드에게 요청해야 하므로, 백엔드가 응답하는 시간도 필요하고 2중 일을 해야함
+
+            // 2. 백엔드에게 목록을 달라는 요청을 다시 하지 않고,
+            // 프론트엔드가 갖고있는 categories 안에 해당 일련번호의 상태값만 바꿔주던가
+            //     -> 장점 : 프론트엔드 입장에서 즉시 적용이고, 백엔드 입장에서는 일이 반으로 줄어드는 효과
+            //     -> 단점 : 데이터의 주인이 아닌 프론트엔드가 데이터를 수정하는 일이니 오차가 발생될 수 있음
+
+            // 2번으로 진행해서
+            // 내가 현재 갖고 있는 목록이 저장된 categories 중,
+            // 변경 작업이 이루어진 id가 동일한 항목에 대해서만 result를 가지고 status를 바꿔주겠다
+            setCategories(prev =>
+                prev.map(item => (item.id === id ? { ...item, status: data.status } : item)),
+            );
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    return (
+        <AdminContainer>
+            <AdminPageHeader>
+                <AdminTitle>카테고리 관리</AdminTitle>
+                <Button
+                    color={"primary"}
+                    variant={"contained"}
+                    as={Link}
+                    to={"/admin/category/create"}>
+                    + 카테고리 추가
+                </Button>
+            </AdminPageHeader>
+
+            <Card padding={"32px"}>
+                {loading ? (
+                    <AdminLoadingText>불러오는 중...</AdminLoadingText>
+                ) : (
+                    <AdminTable>
+                        <thead>
+                        <tr>
+                            <AdminTh $width={"10%"}>ID</AdminTh>
+                            <AdminTh $width={"65%"}>카테고리명</AdminTh>
+                            <AdminTh $width={"15%"}>상태</AdminTh>
+                            <AdminTh $width={"15%"}>관리</AdminTh>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {categories.length === 0 && (
+                            <tr>
+                                <AdminTd colSpan={4}>등록된 카테고리가 없습니다.</AdminTd>
+                            </tr>
+                        )}
+                        {categories.map(item => (
+                            <tr key={item.id}>
+                                <AdminTd>{item.id}</AdminTd>
+                                <AdminTd>{item.name}</AdminTd>
+                                <AdminTd>
+                                    <Badge
+                                        color={
+                                            item.status === CategoryState.ACTIVE
+                                                ? "success"
+                                                : "secondary"
+                                        }>
+                                        {item.status === CategoryState.ACTIVE
+                                            ? "활성"
+                                            : "비활성"}
+                                    </Badge>
+                                </AdminTd>
+                                <AdminTd>
+                                    <AdminButtonGroup $align={"left"}>
+                                        <Button
+                                            color={"primary"}
+                                            variant={"icon"}
+                                            as={Link}
+                                            to={`/admin/category/edit/${item.id}`}>
+                                            <FiEdit />
+                                        </Button>
+                                        <Button
+                                            color={"error"}
+                                            variant={"icon"}
+                                            onClick={() => handleToggleCategoryStatus(item.id)}>
+                                            <FiTrash2 />
+                                        </Button>
+                                    </AdminButtonGroup>
+                                </AdminTd>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </AdminTable>
+                )}
+            </Card>
+        </AdminContainer>
+    );
+}
+
+export default AdminCategoryListPage;
