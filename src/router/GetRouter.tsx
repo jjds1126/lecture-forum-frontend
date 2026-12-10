@@ -1,11 +1,10 @@
+
 import { createBrowserRouter, redirect } from "react-router";
 import MainLayout from "../layouts/MainLayout.tsx";
+import AdminLayout from "../layouts/AdminLayout.tsx";
 import HomePage from "../pages/HomePage.tsx";
 import SignInPage from "../pages/auth/signin/SignInPage.tsx";
 import SignUpPage from "../pages/auth/signup/SignUpPage.tsx";
-import AdminLayout from "../layouts/AdminLayout.tsx";
-import { useAuthStore } from "../stores/authStore.ts";
-import { RoleType } from "../types/user.type.ts";
 import AdminCategoryListPage from "../pages/admin/category/AdminCategoryListPage.tsx";
 import AdminCategoryCreatePage from "../pages/admin/category/create/AdminCategoryCreatePage.tsx";
 import AdminCategoryEditPage from "../pages/admin/category/edit/AdminCategoryEditPage.tsx";
@@ -14,24 +13,14 @@ import AdminUserCreatePage from "../pages/admin/user/create/AdminUserCreatePage.
 import AdminUserUpdatePage from "../pages/admin/user/update/AdminUserUpdatePage.tsx";
 import PostListPage from "../pages/post/PostListPage.tsx";
 import PostCreatePage from "../pages/post/create/PostCreatePage.tsx";
-
-// express(백엔드)에서 처럼, 검증 절차를 통해 사용자의 진입을 막을 필요가 있음
-// react-router 패키지에서는 "로더(loader)" 라는 기능을 제공함
-
-// 라우팅을 하기 전, 로더가 미들웨어로 동작하여 접근할 수 있는지 유무를 판별
+import { useAuthStore } from "../stores/authStore.ts";
+import { RoleType } from "../types/user.type.ts";
 
 const adminLoader = () => {
-    // zustand가 저장하고 있는 회원 정보에 접근해서 user.role 을 확인해야 함
-    // 컴포넌트(화면)에서는 const { user } = useAuthStore(); 로 꺼내올 수 있었음
-
-    // 이 '라우터' 파일은 화면을 띄우기 직전의 상황. 즉, 이 파일은 '컴포넌트'가 아님
     const { user, isLoggedIn } = useAuthStore.getState();
 
     if (!isLoggedIn) {
         alert("로그인이 필요합니다.");
-
-        // 여기는 컴포넌트가 아님. useNavigate도 못 씀 (useNavigate는 프로그램이 그대로인 상황에 이동)
-        // 컴포넌트가 아닌 함수에서 사용자를 강제 이동 시키는 명령이 자바스크립트 내장함수 redirect()
         return redirect("/auth/signin");
     }
 
@@ -50,7 +39,6 @@ const guestLoader = () => {
         return redirect("/");
     }
 
-    // 로그인이 안 되어져 있다면 통과해야 함
     return null;
 };
 
@@ -61,9 +49,8 @@ const userLoader = () => {
         return redirect("/");
     }
 
-    // 로그인이 안 되어져 있다면 통과해야 함
     return null;
-}
+};
 
 const router = createBrowserRouter([
     {
@@ -83,9 +70,7 @@ const router = createBrowserRouter([
             {
                 path: "post",
                 loader: userLoader,
-                children: [
-                    { path: "create/:categoryId", element: <PostCreatePage /> }
-                ],
+                children: [{ path: "create/:categoryId", element: <PostCreatePage /> }],
             },
         ],
     },
@@ -113,4 +98,5 @@ const router = createBrowserRouter([
         ],
     },
 ]);
+
 export default router;

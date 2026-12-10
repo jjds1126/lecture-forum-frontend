@@ -1,3 +1,4 @@
+
 import styled from "styled-components";
 import { Link } from "react-router";
 import { IoIosChatbubbles } from "react-icons/io";
@@ -67,8 +68,6 @@ function MainHeader() {
     const { isLoggedIn, user, logout } = useAuthStore();
 
     const [list, setList] = useState<Category[]>([]);
-    // 지금까지 했었던 loading state는 필수적으로 처리해야되는 건 아님.
-    // 사용자에게 '불러오는 중'을 표기하기 위해서 있었던 state
 
     useEffect(() => {
         const loadList = async () => {
@@ -80,7 +79,7 @@ function MainHeader() {
             }
         };
 
-        loadList().then(() => {});
+        loadList();
     }, []);
 
     return (
@@ -88,7 +87,7 @@ function MainHeader() {
             <HeaderInner>
                 <Logo to={"/"}>
                     <IoIosChatbubbles size={28} />
-                    토론대난투
+                    소통
                 </Logo>
 
                 <Nav>

@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 import styled, { css } from "styled-components";
 
@@ -6,15 +7,15 @@ type BadgeColor = "primary" | "secondary" | "error" | "success" | "warning" | "i
 type Props = {
     color?: BadgeColor;
     children: ReactNode;
-}
+};
 
 function Badge({ color, children }: Props) {
-    return <StyledBadge $color={color}>{children}</StyledBadge>
+    return <StyledBadge $color={color}>{children}</StyledBadge>;
 }
 
 export default Badge;
 
-const StyledBadge = styled.span<{ $color?: BadgeColor}>`
+const StyledBadge = styled.span<{ $color?: BadgeColor }>`
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -63,4 +64,4 @@ const StyledBadge = styled.span<{ $color?: BadgeColor}>`
                 `;
         }
     }}
-`
+`;
